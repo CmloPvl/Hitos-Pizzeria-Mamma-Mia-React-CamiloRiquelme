@@ -1,6 +1,10 @@
+import { useContext } from "react";
+import { CartContext } from "../CartContext";
 import { formatNumber } from "../utils/formatNumber";
 
-const CardPizza = ({ name, price, ingredients, img }) => {
+const CardPizza = ({ id, name, price, ingredients, img }) => {
+  const { addToCart } = useContext(CartContext);
+
   return (
     <div className="card shadow" style={{ width: "25rem" }}>
       <img src={img} className="card-img-top" alt={name} />
@@ -10,11 +14,9 @@ const CardPizza = ({ name, price, ingredients, img }) => {
 
         <hr />
 
-        <p><strong>Ingredientes:</strong></p>
-
         <ul className="list-unstyled text-muted">
-          {ingredients.map((ingrediente, index) => (
-            <li key={index}>🍕 {ingrediente}</li>
+          {ingredients.map((ing, i) => (
+            <li key={i}>🍕 {ing}</li>
           ))}
         </ul>
 
@@ -24,7 +26,14 @@ const CardPizza = ({ name, price, ingredients, img }) => {
 
         <div className="d-flex justify-content-between mt-3">
           <button className="btn btn-outline-dark">👀 Ver más</button>
-          <button className="btn btn-dark">🛒 Añadir</button>
+          <button
+            className="btn btn-dark"
+            onClick={() =>
+              addToCart({ id, name, price, img })
+            }
+          >
+            🛒 Añadir
+          </button>
         </div>
       </div>
     </div>

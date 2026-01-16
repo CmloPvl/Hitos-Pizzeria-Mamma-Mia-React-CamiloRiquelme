@@ -21,19 +21,36 @@ const Home = () => {
 
   return (
     <main>
+      {/* Header / Hero */}
       <Header />
 
-      <div className="d-flex flex-wrap justify-content-center gap-5 p-5">
-        {pizzas.map((pizza) => (
-          <CardPizza
-            key={pizza.id}
-            name={pizza.name}
-            price={pizza.price}
-            ingredients={pizza.ingredients}
-            img={pizza.img}
-          />
-        ))}
-      </div>
+      {/* Sección productos */}
+      <section className="container py-5">
+        <div className="text-center mb-5">
+          <h2 className="fw-bold">🍕 Nuestras Pizzas</h2>
+          <p className="text-muted">
+            Elige tu favorita y disfrútala recién salida del horno
+          </p>
+        </div>
+
+        {/* Grid de pizzas */}
+        <div className="row g-5 justify-content-center">
+          {pizzas.map((pizza) => (
+            <div
+              key={pizza.id}
+              className="col-12 col-sm-6 col-md-4 col-lg-3 d-flex justify-content-center"
+            >
+              <CardPizza
+                id={pizza.id}
+                name={pizza.name}
+                price={pizza.price}
+                ingredients={pizza.ingredients}
+                img={pizza.img}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
     </main>
   );
 };

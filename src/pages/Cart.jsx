@@ -1,77 +1,94 @@
-import { useState } from "react";
-import { pizzaCart } from "../assets/js/pizzas.js";
+import { useContext } from "react";
+import { CartContext } from "../CartContext";
 import { formatNumber } from "../utils/formatNumber";
 
 const Cart = () => {
-  const [cart, setCart] = useState(pizzaCart);
-
-  // Aumentar cantidad
-  const increase = (id) => {
-    const updated = cart.map((item) =>
-      item.id === id ? { ...item, count: item.count + 1 } : item
-    );
-    setCart(updated);
-  };
-
-  // Disminuir cantidad
-  const decrease = (id) => {
-    const updated = cart
-      .map((item) =>
-        item.id === id ? { ...item, count: item.count - 1 } : item
-      )
-      .filter((item) => item.count > 0); // elimina si count llega a 0
-
-    setCart(updated);
-  };
+  const { cart, total, increase, decrease } = useContext(CartContext);
 
   return (
-    <div className="container py-4">
-      <h2 className="mb-4">🛒 Carrito de Compras</h2>
+    <div className="container py-5">
+      {/* Título */}
+      <h2 className="mb-4 fw-bold">🛒 Tu pedido</h2>
 
-      {/* Lista de pizzas */}
-      {cart.map((item) => (
-        <div
-          key={item.id}
-          className="d-flex align-items-center border rounded p-3 mb-3 gap-3"
-        >
-          <img
-            src={item.img}
-            alt={item.name}
-            style={{ width: "80px", height: "80px", objectFit: "cover" }}
-            className="rounded"
-          />
+      {cart.length === 0 && (
+        <div className="alert alert-warning text-center">
+          Tu carrito está vacío 🍕
+        </div>
+      )}
 
-          <div className="flex-grow-1">
-            <h4 className="m-0 text-capitalize">{item.name}</h4>
-            <p className="m-0 text-muted">Precio: ${formatNumber(item.price)}</p>
+      {/* Lista de productos */}
+      <div className="row g-4">
+        {cart.map((item) => (
+          <div key={item.id} className="col-12">
+            <div className="card shadow-sm border-0">
+              <div className="card-body d-flex align-items-center gap-4">
+                {/* Imagen */}
+                <img
+                  src={item.img}
+                  alt={item.name}
+                  className="rounded"
+                  style={{
+                    width: "90px",
+                    height: "90px",
+                    objectFit: "cover",
+                  }}
+                />
+
+                {/* Info */}
+                <div className="flex-grow-1">
+                  <h5 className="mb-1 text-capitalize fw-semibold">
+                    {item.name}
+                  </h5>
+                  <p className="mb-0 text-muted">
+                    ${formatNumber(item.price)} c/u
+                  </p>
+                </div>
+
+                {/* Controles */}
+                <div className="d-flex align-items-center gap-2">
+                  <button
+                    className="btn btn-outline-danger btn-sm"
+                    onClick={() => decrease(item.id)}
+                  >
+                    ➖
+                  </button>
+
+                  <span className="fw-bold px-2">{item.count}</span>
+
+                  <button
+                    className="btn btn-outline-success btn-sm"
+                    onClick={() => increase(item.id)}
+                  >
+                    ➕
+                  </button>
+                </div>
+
+                {/* Subtotal */}
+                <div className="text-end ms-4">
+                  <p className="mb-0 fw-bold">
+                    ${formatNumber(item.price * item.count)}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
+        ))}
+      </div>
 
-          {/* Botones */}
-          <div className="d-flex align-items-center gap-2">
-            <button onClick={() => decrease(item.id)} className="btn btn-danger">
-              ➖
-            </button>
+      {/* Resumen */}
+      {cart.length > 0 && (
+        <div className="card shadow-sm border-0 mt-5">
+          <div className="card-body d-flex justify-content-between align-items-center">
+            <h4 className="mb-0 fw-bold">
+              Total: ${formatNumber(total)}
+            </h4>
 
-            <span className="fw-bold">{item.count}</span>
-
-            <button onClick={() => increase(item.id)} className="btn btn-success">
-              ➕
+            <button className="btn btn-success btn-lg px-4">
+              💳 Pagar pedido
             </button>
           </div>
         </div>
-      ))}
-
-      {/* Total */}
-      <h3 className="text-end mt-4">
-        Total: $
-        {formatNumber(
-          cart.reduce((acc, item) => acc + item.price * item.count, 0)
-        )}
-      </h3>
-
-      <div className="text-end">
-        <button className="btn btn-success mt-3 px-4">Pagar</button>
-      </div>
+      )}
     </div>
   );
 };
