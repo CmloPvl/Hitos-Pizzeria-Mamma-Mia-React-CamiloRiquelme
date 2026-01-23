@@ -1,9 +1,11 @@
 import { useContext } from "react";
 import { CartContext } from "../CartContext";
+import { UserContext } from "../UserContext";
 import { formatNumber } from "../utils/formatNumber";
 
 const Cart = () => {
   const { cart, total, increase, decrease } = useContext(CartContext);
+  const { token } = useContext(UserContext);
 
   return (
     <div className="container py-5">
@@ -83,8 +85,11 @@ const Cart = () => {
               Total: ${formatNumber(total)}
             </h4>
 
-            <button className="btn btn-success btn-lg px-4">
-              💳 Pagar pedido
+            <button
+              className="btn btn-success btn-lg px-4"
+              disabled={!token}
+            >
+              {token ? "💳 Pagar pedido" : "🔒 Inicia sesión para pagar"}
             </button>
           </div>
         </div>

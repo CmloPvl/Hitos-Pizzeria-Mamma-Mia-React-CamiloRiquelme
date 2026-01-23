@@ -1,15 +1,17 @@
 import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { CartContext } from "../CartContext";
+import { UserContext } from "../UserContext";
 import { formatNumber } from "../utils/formatNumber";
 
 const Navbar = () => {
   const { total } = useContext(CartContext);
+  const { token, logout } = useContext(UserContext);
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm px-4 py-3">
       <div className="container-fluid">
-        {/* Logo / Marca */}
+        {/* Logo */}
         <Link to="/" className="navbar-brand fw-bold fs-4">
           🍕 Mamma Mia!
         </Link>
@@ -34,26 +36,43 @@ const Navbar = () => {
               </Link>
             </li>
 
-            <li className="nav-item">
-              <Link to="/login" className="nav-link">
-                🔐 Login
-              </Link>
-            </li>
+            {!token && (
+              <>
+                <li className="nav-item">
+                  <Link to="/login" className="nav-link">
+                    🔐 Login
+                  </Link>
+                </li>
 
-            <li className="nav-item">
-              <Link to="/register" className="nav-link">
-                📝 Register
-              </Link>
-            </li>
+                <li className="nav-item">
+                  <Link to="/register" className="nav-link">
+                    📝 Register
+                  </Link>
+                </li>
+              </>
+            )}
 
-            <li className="nav-item">
-              <Link to="/profile" className="nav-link">
-                👤 Profile
-              </Link>
-            </li>
+            {token && (
+              <>
+                <li className="nav-item">
+                  <Link to="/profile" className="nav-link">
+                    👤 Profile
+                  </Link>
+                </li>
+
+                <li className="nav-item">
+                  <button
+                    onClick={logout}
+                    className="btn btn-outline-light btn-sm ms-lg-2"
+                  >
+                    🚪 Logout
+                  </button>
+                </li>
+              </>
+            )}
           </ul>
 
-          {/* Carrito derecha */}
+          {/* Carrito */}
           <Link
             to="/cart"
             className="btn btn-outline-info fw-semibold d-flex align-items-center gap-2"

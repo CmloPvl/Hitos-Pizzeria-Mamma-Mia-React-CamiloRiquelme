@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 
 const Pizza = () => {
+  const { id } = useParams(); // 👈 id dinámico
   const [pizza, setPizza] = useState(null);
 
   useEffect(() => {
     const fetchPizza = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/pizzas/p001"
+          `http://localhost:5000/api/pizzas/${id}`
         );
         const data = await response.json();
         setPizza(data);
@@ -17,7 +19,7 @@ const Pizza = () => {
     };
 
     fetchPizza();
-  }, []);
+  }, [id]); // 👈 depende del id
 
   if (!pizza) {
     return <p className="text-center mt-5">Cargando pizza...</p>;
@@ -25,18 +27,18 @@ const Pizza = () => {
 
   return (
     <main className="container mt-5">
-      <div className="row">
+      <div className="row align-items-center">
         <div className="col-md-6">
           <img
             src={pizza.img}
             alt={pizza.name}
-            className="img-fluid rounded"
+            className="img-fluid rounded shadow"
           />
         </div>
 
         <div className="col-md-6">
           <h2 className="text-capitalize">{pizza.name}</h2>
-          <p>{pizza.desc}</p>
+          <p className="text-muted">{pizza.desc}</p>
 
           <h5>Ingredientes</h5>
           <ul className="list-unstyled">

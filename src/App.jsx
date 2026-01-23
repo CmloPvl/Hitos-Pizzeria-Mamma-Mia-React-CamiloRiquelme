@@ -1,9 +1,13 @@
 import "./App.css";
 
 import { Routes, Route, Navigate } from "react-router-dom";
+import { useContext } from "react";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+
+// Context
+import { UserContext } from "./UserContext";
 
 // Pages
 import Home from "./pages/Home";
@@ -15,6 +19,8 @@ import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 function App() {
+  const { token } = useContext(UserContext);
+
   return (
     <>
       <Navbar />
@@ -23,23 +29,30 @@ function App() {
         {/* Home */}
         <Route path="/" element={<Home />} />
 
-        {/* Auth */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        {/* Auth (bloqueadas si hay token) */}
+        <Route
+          path="/login"
+          element={token ? <Navigate to="/" /> : <Login />}
+        />
+        <Route
+          path="/register"
+          element={token ? <Navigate to="/" /> : <Register />}
+        />
 
-        {/* Cart */}
+        {/* Cart (siempre accesible) */}
         <Route path="/cart" element={<Cart />} />
 
-        {/* Pizza (id fijo para este hito) */}
-        <Route path="/pizza/p001" element={<Pizza />} />
+        {/* Pizza dinámica */}
+        <Route path="/pizza/:id" element={<Pizza />} />
 
-        {/* Profile */}
-        <Route path="/profile" element={<Profile />} />
+        {/* Profile protegida */}
+        <Route
+          path="/profile"
+          element={token ? <Profile /> : <Navigate to="/login" />}
+        />
 
-        {/* NotFound explícito */}
+        {/* NotFound */}
         <Route path="/404" element={<NotFound />} />
-
-        {/* Cualquier ruta no existente */}
         <Route path="*" element={<Navigate to="/404" />} />
       </Routes>
 

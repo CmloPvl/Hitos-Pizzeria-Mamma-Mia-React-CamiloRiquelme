@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { UserContext } from "../UserContext";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+
+  const { login } = useContext(UserContext);
+  const navigate = useNavigate();
 
   const validarEmail = (email) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -29,17 +34,16 @@ const Login = () => {
       return;
     }
 
-    alert("Login exitoso 🎉 (simulación)");
-
-    // Aquí en el futuro podrías activar el token:
-    // setToken(true);
+    // ✅ Login simulado correcto
+    login();          // activa token
+    navigate("/");    // redirige al home
   };
 
   return (
-    <div className="container mt-4">
-      <h2>🔐 Iniciar Sesión</h2>
+    <div className="container mt-4" style={{ maxWidth: "450px" }}>
+      <h2 className="mb-3">🔐 Iniciar Sesión</h2>
 
-      <form className="mt-3" onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit}>
         {/* EMAIL */}
         <div className="mb-3">
           <label className="form-label">Correo electrónico</label>
@@ -66,7 +70,9 @@ const Login = () => {
 
         {error && <p className="text-danger">{error}</p>}
 
-        <button className="btn btn-primary w-100 mt-2">Ingresar</button>
+        <button className="btn btn-primary w-100 mt-2">
+          Ingresar
+        </button>
       </form>
     </div>
   );
