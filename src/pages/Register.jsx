@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { UserContext } from "../UserContext";
 
 const Register = () => {
   const [email, setEmail] = useState("");
@@ -7,37 +8,45 @@ const Register = () => {
   const [rePassword, setRePassword] = useState("");
   const [error, setError] = useState("");
 
+  const { register } = useContext(UserContext);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    // Validaciones básicas
+    // Validaciones frontend
     if (!email || !password || !rePassword) {
-      return setError("Todos los campos son obligatorios.");
+      setError("Todos los campos son obligatorios.");
+      return;
     }
 
     if (password !== rePassword) {
-      return setError("Las contraseñas no coinciden.");
+      setError("Las contraseñas no coinciden.");
+      return;
     }
 
     if (password.length < 6) {
-      return setError("La contraseña debe tener al menos 6 caracteres.");
+      setError("La contraseña debe tener al menos 6 caracteres.");
+      return;
     }
 
-    // Registro exitoso (simulación del backend)
-    localStorage.setItem("token", "mamamia_token");
+    try {
+      // 📝 Registro REAL
+      await register(email, password);
 
-    alert("Registro exitoso 🎉 Ahora inicia sesión");
-
-    navigate("/login");
+      // ✅ Redirigir al home
+      navigate("/");
+    } catch (err) {
+      setError(err.message || "Error al registrar usuario");
+    }
   };
 
   return (
-    <div className="container mt-4">
-      <h2>Registro</h2>
+    <div className="container mt-4" style={{ maxWidth: "450px" }}>
+      <h2 className="mb-3">📝 Registro</h2>
 
-      <form className="mt-3" onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit}>
         {error && <p className="text-danger">{error}</p>}
 
         <div className="mb-3">
@@ -56,7 +65,7 @@ const Register = () => {
           <input
             type="password"
             className="form-control"
-            placeholder="*******"
+            placeholder="Mínimo 6 caracteres"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -67,13 +76,13 @@ const Register = () => {
           <input
             type="password"
             className="form-control"
-            placeholder="*******"
+            placeholder="Repite la contraseña"
             value={rePassword}
             onChange={(e) => setRePassword(e.target.value)}
           />
         </div>
 
-        <button className="btn btn-primary w-100" type="submit">
+        <button className="btn btn-primary w-100">
           Crear cuenta
         </button>
       </form>

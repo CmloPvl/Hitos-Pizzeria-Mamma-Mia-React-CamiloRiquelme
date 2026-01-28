@@ -14,11 +14,11 @@ const Login = () => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    // Validaciones
+    // Validaciones frontend
     if (!email || !password) {
       setError("Todos los campos son obligatorios.");
       return;
@@ -34,9 +34,15 @@ const Login = () => {
       return;
     }
 
-    // ✅ Login simulado correcto
-    login();          // activa token
-    navigate("/");    // redirige al home
+    try {
+      // 🔐 Login REAL
+      await login(email, password);
+
+      // ✅ Redirigir al home
+      navigate("/");
+    } catch (err) {
+      setError(err.message || "Error al iniciar sesión");
+    }
   };
 
   return (

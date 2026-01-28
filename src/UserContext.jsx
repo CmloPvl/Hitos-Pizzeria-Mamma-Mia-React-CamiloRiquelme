@@ -2,26 +2,98 @@ import { createContext, useState } from "react";
 
 export const UserContext = createContext();
 
-export const UserProvider = ({ children }) => {
-  // 🔐 token simulado
-  const [token, setToken] = useState(true);
+const API_URL = "http://localhost:5000/api";
 
-  // 🚪 logout
-  const logout = () => {
-    setToken(false);
+export const UserProvider = ({ children }) => {
+  const [token, setToken] = useState(null);
+  const [email, setEmail] = useState(null);
+
+  // 🔐 LOGIN
+  const login = async (email, password) => {
+    try {
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Credenciales incorrectas");
+      }
+
+      const data = await response.json();
+
+      setToken(data.token);
+      setEmail(data.email);
+
+      return true;
+    } catch (error) {
+      throw error;
+    }
   };
 
-  // 🔓 login (opcional, pero útil)
-  const login = () => {
-    setToken(true);
+  // 📝 REGISTER
+  const register = async (email, password) => {
+    try {
+      const response = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Error al registrarse");
+      }
+
+      const data = await response.json();
+
+      setToken(data.token);
+      setEmail(data.email);
+
+      return true;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  // 👤 PERFIL
+  const getProfile = async () => {
+    try {
+      const response = await fetch(`${API_URL}/auth/me`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Token inválido");
+      }
+
+      return await response.json();
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  // 🚪 LOGOUT
+  const logout = () => {
+    setToken(null);
+    setEmail(null);
   };
 
   return (
     <UserContext.Provider
       value={{
         token,
-        logout,
+        email,
         login,
+        register,
+        logout,
+        getProfile,
       }}
     >
       {children}
